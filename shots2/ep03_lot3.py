@@ -68,7 +68,7 @@ def g02():   # Bruno runs, jumps... and takes the bar with his belly
     for f in range(1, S.n24 + 1):
         x, z = jump_path(f, 44, 60, -8.0, -1.3, 1.4, 4.5, 0.55)
         tilt = math.radians(70) * ease((f - 48) / 12.0)
-        key_root(rt, f, (x, 0.0, z), (0, tilt, D90))
+        key_root(rt, f, (x, 0.0, z), (tilt, 0, D90))       # pitch forward (local X)
     BF = 50
     key_root(bar, 1, rot=(0, 0, 0)); key_root(bar, BF, loc=(HJ_X, 0.0, HJ_Z), rot=(0, 0, 0))
     key_root(bar, BF + 8, loc=(HJ_X + 0.9, 0.0, 0.47), rot=(0, 0, math.radians(14)))
@@ -85,7 +85,7 @@ def g03():   # the hero clears it, Fosbury-style, by a hair
     for f in range(1, S.n24 + 1):
         x, z = jump_path(f, 40, 62, -6.5, -0.9, 1.3, 4.5, HJ_Z - 0.05)
         back = math.radians(-95) * ease((f - 42) / 14.0)
-        key_root(rt, f, (x, 0.0, z), (0, back, D90))
+        key_root(rt, f, (x, 0.0, z), (back, 0, D90))       # lie back over the bar
     H.set_expression(h, "effort", frame=1); H.set_expression(h, "surprised", frame=52)
     shoot(lambda u, f: Vector((0.4, -4.0, 1.5)), lambda u, f: Vector((lerp(-2.0, 0.6, ease(u * 1.5)), 0.0, 1.3)),
           lambda u, f: lerp(26.0, 30.0, u), fstop=4.0, focus=lambda u, f: 4.0)
