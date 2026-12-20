@@ -36,14 +36,16 @@ REF = r"C:\Users\WAHEGURU\Videos\Screen Recordings\Screen Recording 2026-12-09 1
 class Shot:
     pass
 
-def shot_span(n):
-    return CUTS[n - 1], CUTS[n]
+def shot_span(n, cuts=None):
+    c = cuts or CUTS
+    return c[n - 1], c[n]
 
-def begin(n):
+def begin(n, cuts=None, tag=None):
     """Reset the scene for shot n. Animate with 24-fps frame numbers 1..S.n24 (time stretched to 60 fps at finish)."""
     S = Shot()
     S.n = n
-    S.t0, S.t1 = shot_span(n)
+    S.t0, S.t1 = shot_span(n, cuts)
+    S.tag = tag or "s%02d" % n
     S.dur = S.t1 - S.t0
     S.n60 = int(round(S.t1 * 60)) - int(round(S.t0 * 60))      # exact 60-fps frame count (cuts land on frames)
     S.n24 = max(2, int(math.ceil(S.n60 * 24 / 60.0)) + 1)
@@ -156,7 +158,7 @@ def finish(cam, mood=None, comp=None, reflections=False, samples_final=24, sun_o
     sc.render.frame_map_old, sc.render.frame_map_new = 24, 60
     sc.frame_start, sc.frame_end = 1, S.n60
     print("READY %.1fs" % (time.time() - S.t_start))
-    tag = "s%02d" % S.n
+    tag = S.tag
     if MODE == "gui":
         os.makedirs(os.path.join(WD, "scenes"), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WD, "scenes", tag + ".blend"))
