@@ -22,7 +22,14 @@ TIMELINE2 = [("f01", 104.26, 111.69), ("f02", 111.69, 118.27), ("f03", 118.27, 1
              ("f09", 149.19, 151.00), ("f10", 151.00, 153.44), ("f11", 153.44, 159.26), ("f12", 159.26, 169.44),
              ("f13", 169.44, 177.38), ("f14", 177.38, 185.96), ("f15", 185.96, 194.36), ("f16", 194.36, 200.49),
              ("f17", 200.49, 205.39), ("f18", 205.39, 206.98)]
-EP_T = {k: (a, b) for k, a, b in TIMELINE + TIMELINE2}
+# Lot 3 (3:27-5:26): high jump, arm wrestling, endurance in the rain, shot put, hurdles.  Shots g01..g24 (ep03_lot3.py).
+TIMELINE3 = [("g01", 206.98, 213.67), ("g02", 213.67, 217.88), ("g03", 217.88, 222.90), ("g04", 222.90, 224.58),
+             ("g05", 224.58, 226.67), ("g06", 226.67, 231.90), ("g07", 231.90, 239.48), ("g08", 239.48, 245.38),
+             ("g09", 245.38, 249.75), ("g10", 249.75, 255.50), ("g11", 255.50, 264.51), ("g12", 264.51, 273.27),
+             ("g13", 273.27, 278.76), ("g14", 278.76, 284.05), ("g15", 284.05, 285.83), ("g16", 285.83, 292.71),
+             ("g17", 292.71, 296.09), ("g18", 296.09, 303.27), ("g19", 303.27, 305.23), ("g20", 305.23, 310.48),
+             ("g21", 310.48, 314.93), ("g22", 314.93, 321.26), ("g23", 321.26, 323.06), ("g24", 323.06, 326.48)]
+EP_T = {k: (a, b) for k, a, b in TIMELINE + TIMELINE2 + TIMELINE3}
 D90 = math.radians(90)
 LANE_H, LANE_R, START_X = 7.0, 8.1, -30.0
 
@@ -138,11 +145,12 @@ def flat_line(name, x, y0, y1, w=0.08):
     A.flat_box(name, (x, (y0 + y1) / 2, 0.03), (w, y1 - y0, 0.012), "#f4f2ea", outline=0.0)
 
 
-def shoot(pos, tgt, lens, fstop=None, focus=None, roll=None, mood="sunny", comp=None, mood_kw=None):
+def shoot(pos, tgt, lens, fstop=None, focus=None, roll=None, mood="sunny", comp=None, mood_kw=None,
+          reflections=False):
     cam = make_camera()
     lf = lens if callable(lens) else (lambda u, f, L=lens: L)
     key_camera(cam, pos, tgt, lf, fstop=fstop, focus_fn=focus, roll_fn=roll)
-    finish(cam, mood=mood, comp=comp, mood_kw=mood_kw)
+    finish(cam, mood=mood, comp=comp, mood_kw=mood_kw, reflections=reflections)
 
 
 # ---------------------------------------------------------------- shots
@@ -396,7 +404,7 @@ def e26():   # the reaction board flashes the false start
 
 
 def run(n):
-    if isinstance(n, str) and n.startswith("f"):
-        import ep03_lot2
-        return getattr(ep03_lot2, n)()
+    if isinstance(n, str) and n[0] in "fgh":
+        mod = __import__({"f": "ep03_lot2", "g": "ep03_lot3", "h": "ep03_lot4"}[n[0]])
+        return getattr(mod, n)()
     globals()["e%02d" % n]()
