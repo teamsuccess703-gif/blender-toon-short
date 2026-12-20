@@ -5,11 +5,11 @@
 set -e
 SRC=$1; FPS=$2; WAV=$3; OUT=$4; shift 4
 rm -rf out/frames_ep; mkdir -p out/frames_ep
-: > out/frames_ep/list.txt
+: > out/frames_ep/list.txt; DUR=$(python -c "print(1/$FPS)")
 for s in "$@"; do
   for f in $(ls $SRC/$s-*/renders/v7/$s/*.png | sort -t/ -k6); do
     echo "file '$(pwd -W)/$f'" >> out/frames_ep/list.txt
-    echo "duration $(python -c "print(1/$FPS)")" >> out/frames_ep/list.txt
+    echo "duration $DUR" >> out/frames_ep/list.txt
   done
   echo "$s ok"
 done
