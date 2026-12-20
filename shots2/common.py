@@ -153,6 +153,8 @@ def finish(cam, mood=None, comp=None, reflections=False, samples_final=24, sun_o
     L.setup_compositor(sc, cam, sun_object=sun, **kw)
     if QUAL == "final":
         sc.eevee.taa_render_samples = samples_final
+    if os.environ.get("TOON_SAMPLES"):          # fast previews on CPU runners
+        sc.eevee.taa_render_samples = int(os.environ["TOON_SAMPLES"])
     # 60 fps: authored on 24-fps timing, time-stretched (smooth in-betweens)
     sc.render.fps = 60
     sc.render.frame_map_old, sc.render.frame_map_new = 24, 60
@@ -189,5 +191,6 @@ def finish(cam, mood=None, comp=None, reflections=False, samples_final=24, sun_o
         if FR:
             a, b = [int(x) for x in FR.split(",")]
             sc.frame_start, sc.frame_end = a, b
+        sc.frame_step = int(os.environ.get("TOON_STEP", "1") or 1)   # 2 = every other frame (preview only)
         bpy.ops.render.render(animation=True)
     print("DONE %.1fs" % (time.time() - S.t_start))

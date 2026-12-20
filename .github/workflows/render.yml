@@ -16,6 +16,12 @@ on:
       res:
         description: 'output size, e.g. 1080x1920 (empty = 1920x1080)'
         default: ''
+      samples:
+        description: 'EEVEE samples override (empty = quality default)'
+        default: ''
+      step:
+        description: 'frame step (2 = every other frame, fast preview)'
+        default: '1'
 
 jobs:
   render:
@@ -57,6 +63,8 @@ jobs:
       - name: Render
         env:
           TOON_RES: ${{ inputs.res }}
+          TOON_SAMPLES: ${{ inputs.samples }}
+          TOON_STEP: ${{ inputs.step }}
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
         run: |
