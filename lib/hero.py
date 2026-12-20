@@ -2544,7 +2544,7 @@ def jersey_materials(mats):
     mats["sock"] = T.toon("Hero_Sock", J_YELLOW, shade=_shade_for(J_YELLOW, J_YELLOW_SH), rim=True, hi=False)
     mats["sock_band"] = T.toon("Hero_SockBand", J_BLUE, rim=False)
     mats["number"] = T.toon("Hero_Number", J_YELLOW, shade=_shade_for(J_YELLOW, J_YELLOW_SH), rim=False)
-    mats["hair"] = T.toon("Hero_Hair", HAIR, shade=_shade_for(HAIR, HAIR_SH), rim=True, hi=True)
+    mats["hair"] = T.toon("Hero_Hair", HAIR, shade=_shade_for(HAIR, HAIR_SH), rim=True, hi=False)
     mats["jersey_ink"] = T.flat("Hero_JerseyInk", "#0e1a45")
     return mats
 
@@ -2619,7 +2619,7 @@ def build_spiky_hair(rig, col):
     bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=36, radius=R_HEAD + 0.016)
     def hairline(n):
         s = (1.0 - n.y) / 2.0                 # 1 at the face (-Y) .. 0 at the back
-        return math.radians(-25.0 + 75.0 * s ** 2)
+        return math.radians(-42.0 + 92.0 * s ** 2)
     kill = [v for v in bm.verts if math.asin(max(-1, min(1, v.co.normalized().z))) < hairline(v.co.normalized())]
     bmesh.ops.delete(bm, geom=kill, context="VERTS")
     for v in bm.verts:
