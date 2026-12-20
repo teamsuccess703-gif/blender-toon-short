@@ -39,18 +39,18 @@ def rival(loc, rot=0.0, expr="grin"):
     return d
 
 
-RUN_H = dict(heavy=False, duty=0.36, lift=0.16, lean=16.0, arm_swing=42.0, arm_lag=0.04, elbow=75.0, elbow_extra=20.0,
+RUN_H = dict(heavy=False, duty=0.36, lift=0.09, lean=14.0, arm_swing=40.0, arm_lag=0.04, elbow=75.0, elbow_extra=20.0,
              hip_twist=7.0, chest_twist=9.0, head_comp=0.8)
-RUN_R = dict(duty=0.38, lift=0.16, lean=12.0, arm_swing=36.0, arm_lag=0.04, elbow=70.0, elbow_extra=18.0,
+RUN_R = dict(duty=0.38, lift=0.12, lean=12.0, arm_swing=36.0, arm_lag=0.04, elbow=70.0, elbow_extra=18.0,
              hip_twist=6.0, chest_twist=8.0, head_comp=0.8)
 
 
-def run_hero(h, f0, f1, speed=7.0, direction=(1, 0), stride=None):
-    return H.walk_cycle(h, f0, f1, speed=speed, direction=direction, stride=stride or 2.9, **RUN_H)
+def run_hero(h, f0, f1, speed=4.5, direction=(1, 0), stride=None):
+    return H.walk_cycle(h, f0, f1, speed=speed, direction=direction, stride=stride or 1.45, **RUN_H)
 
 
-def run_rival(d, f0, f1, speed=7.0, direction=(1, 0), stride=None):
-    return R.walk_cycle(d, f0, f1, speed=speed, direction=direction, stride=stride or 3.4, **RUN_R)
+def run_rival(d, f0, f1, speed=4.5, direction=(1, 0), stride=None):
+    return R.walk_cycle(d, f0, f1, speed=speed, direction=direction, stride=stride or 2.2, **RUN_R)
 
 
 def breathe(rig, bone, f0, f1, amp=0.03, rate=6.0, step=2):
@@ -102,8 +102,8 @@ def e03():   # 8-11 the hero walks in (from behind, low); the strongman waits ah
     h = hero((-3.0, -1.0), D90)
     H.walk_cycle(h, 1, S.n24, speed=0.95, direction=(1, 0), heavy=False)
     hx = lambda f: -3.0 + 0.95 * (f - 1) / 24.0
-    shoot(lambda u, f: Vector((hx(f) - 2.1, -1.45, 0.45)),
-          lambda u, f: Vector((hx(f) + 4.0, -0.9, 1.45)), 24.0, fstop=5.6, focus=lambda u, f: 2.3)
+    shoot(lambda u, f: Vector((hx(f) - 3.2, -1.6, 0.75)),
+          lambda u, f: Vector((hx(f) + 4.0, -0.9, 1.3)), 24.0, fstop=5.6, focus=lambda u, f: 3.3)
 
 
 def e04():   # 11-15 face-off in profile: tiny hero vs giant, low dolly
@@ -179,24 +179,24 @@ def e10():   # 34-37 hero ECU: sweat, focus
     h, d = _runners_start()
     H.set_expression(h, "effort", frame=1)
     breathe(h["rig"], "chest", 1, S.n24, amp=0.03, rate=3.0)
-    shoot(lambda u, f: Vector((START_X + 0.75, LANE_H - 0.12, 1.45)).lerp(Vector((START_X + 0.62, LANE_H - 0.1, 1.44)), ease(u)),
-          lambda u, f: Vector((START_X, LANE_H, 1.42)), 35.0, fstop=2.0, focus=lambda u, f: 0.7)
+    shoot(lambda u, f: Vector((START_X + 1.25, LANE_H - 0.2, 1.42)).lerp(Vector((START_X + 1.05, LANE_H - 0.15, 1.42)), ease(u)),
+          lambda u, f: Vector((START_X, LANE_H, 1.42)), 35.0, fstop=2.0, focus=lambda u, f: 1.1)
 
 
 def e11():   # 37-39 the judge raises the flag
     S = setup(11, grass=(-26.0, 3.0))
     j = PPL.build_person("judge", location=(START_X + 1.5, 4.9, 0.0), rotation_z=math.radians(150))
     PPL.pose(j, "stand", frame=1); PPL.pose(j, "stand", frame=10); PPL.pose(j, "flag_up", frame=20)
-    shoot(lambda u, f: Vector((START_X + 3.3, 3.2, 0.5)), lambda u, f: Vector((START_X + 1.5, 4.9, 1.9)),
-          lambda u, f: lerp(28.0, 32.0, u), fstop=4.0, focus=lambda u, f: 2.4)
+    shoot(lambda u, f: Vector((START_X + 4.6, 2.4, 0.8)), lambda u, f: Vector((START_X + 1.5, 4.9, 1.6)),
+          lambda u, f: lerp(24.0, 27.0, u), fstop=4.0, focus=lambda u, f: 4.0)
 
 
 def e12():   # 39-42 false start: the hero bolts alone, the strongman doesn't move
     S = setup(12, grass=(-26.0, 3.0))
     h, d = _runners_start()
     H.set_expression(h, "effort", frame=1)
-    run_hero(h, 1, S.n24, speed=6.5)
-    hx = lambda f: START_X + 6.5 * (f - 1) / 24.0
+    run_hero(h, 1, S.n24, speed=4.5)
+    hx = lambda f: START_X + 4.5 * (f - 1) / 24.0
     shoot(lambda u, f: Vector((hx(f) - 1.0, 2.6, 1.0)), lambda u, f: Vector((hx(f) + 0.6, LANE_H, 1.0)), 26.0)
 
 
@@ -210,16 +210,16 @@ def e13():   # 42-45 the strongman laughs at him (head bobs)
         rig.pose.bones["chest"].rotation_euler = (math.radians(-6 + 4 * math.sin(f / 1.6)), 0, 0)
         rig.pose.bones["chest"].keyframe_insert("rotation_euler", frame=f)
     hd = head_of(rig)
-    shoot(lambda u, f: Vector((START_X + 1.9, LANE_R - 0.4, 1.55)).lerp(Vector((START_X + 1.6, LANE_R - 0.35, 1.6)), ease(u)),
-          lambda u, f: hd + Vector((0, 0, -0.2)), 30.0, fstop=2.8, focus=lambda u, f: 1.7)
+    shoot(lambda u, f: Vector((START_X + 2.3, LANE_R - 0.5, 1.5)).lerp(Vector((START_X + 2.0, LANE_R - 0.45, 1.55)), ease(u)),
+          lambda u, f: hd + Vector((0, 0, 0.0)), 28.0, fstop=2.8, focus=lambda u, f: 1.9)
 
 
 def e14():   # 45-48 restart: both sprint, side tracking camera
     S = setup(14, grass=(-26.0, 3.0))
     h, d = _runners_start()
     H.set_expression(h, "effort", frame=1)
-    run_hero(h, 1, S.n24, speed=7.0); run_rival(d, 1, S.n24, speed=7.2)
-    x = lambda f: START_X + 0.6 + 7.1 * (f - 1) / 24.0
+    run_hero(h, 1, S.n24, speed=4.5); run_rival(d, 1, S.n24, speed=4.6)
+    x = lambda f: START_X + 0.6 + 4.55 * (f - 1) / 24.0
     shoot(lambda u, f: Vector((x(f), 2.4, 1.1)) + shake(f, 0.01), lambda u, f: Vector((x(f) + 0.4, 7.5, 1.1)), 28.0)
 
 
@@ -227,8 +227,8 @@ def e15():   # 48-53 low camera racing ahead of them, rival slightly in front
     S = setup(15, grass=(-6.0, 3.0))
     h = hero((-10.0, LANE_H), D90, "effort")
     d = rival((-9.6, LANE_R), D90)
-    run_hero(h, 1, S.n24, speed=7.0); run_rival(d, 1, S.n24, speed=7.05)
-    x = lambda f: -10.0 + 7.0 * (f - 1) / 24.0
+    run_hero(h, 1, S.n24, speed=4.5); run_rival(d, 1, S.n24, speed=4.55)
+    x = lambda f: -10.0 + 4.5 * (f - 1) / 24.0
     shoot(lambda u, f: Vector((x(f) + 6.5 - 1.0 * ease(u), 7.5, 0.45)) + shake(f, 0.015),
           lambda u, f: Vector((x(f), 7.5, 1.2)), 22.0, fstop=4.0, focus=lambda u, f: 6.0)
 
@@ -237,19 +237,19 @@ def e16():   # 53-58 slow motion side close-up: hero's straining face, rival jus
     S = setup(16, grass=(0.0, 3.0))
     h = hero((0.0, LANE_H), D90, "effort")
     d = rival((0.5, LANE_R), D90)
-    run_hero(h, 1, S.n24, speed=1.6, stride=2.9); run_rival(d, 1, S.n24, speed=1.6, stride=3.4)
-    x = lambda f: 0.0 + 1.6 * (f - 1) / 24.0
-    shoot(lambda u, f: Vector((x(f) + 0.3, LANE_H - 2.2, 1.35)), lambda u, f: Vector((x(f) + 0.2, LANE_H, 1.35)),
-          45.0, fstop=2.8, focus=lambda u, f: 2.2)
+    run_hero(h, 1, S.n24, speed=1.1, stride=1.45); run_rival(d, 1, S.n24, speed=1.1, stride=2.2)
+    x = lambda f: 0.0 + 1.1 * (f - 1) / 24.0
+    shoot(lambda u, f: Vector((x(f) + 0.2, LANE_H - 3.2, 1.25)), lambda u, f: Vector((x(f) + 0.3, LANE_H + 0.4, 1.4)),
+          38.0, fstop=2.8, focus=lambda u, f: 3.2)
 
 
 def e17():   # 58-62 photo finish: the rival's chest crosses first (high side view of the line)
     S = setup(17, grass=(20.0, 3.0))
     flat_line("Env_FinishLine", 20.0, 6.0, 9.0, w=0.12)
-    h = hero((5.0, LANE_H), D90, "effort")
-    d = rival((5.6, LANE_R), D90)
-    run_hero(h, 1, S.n24, speed=7.0); run_rival(d, 1, S.n24, speed=7.0)
-    shoot(lambda u, f: Vector((20.3, 3.0, 3.6)), lambda u, f: Vector((19.6, 7.5, 0.9)),
+    h = hero((9.0, LANE_H), D90, "effort")
+    d = rival((9.5, LANE_R), D90)
+    run_hero(h, 1, S.n24, speed=4.5); run_rival(d, 1, S.n24, speed=4.5)
+    shoot(lambda u, f: Vector((20.0, 1.6, 4.2)), lambda u, f: Vector((19.8, 7.5, 0.9)),
           lambda u, f: lerp(30.0, 34.0, u), fstop=8.0)
 
 
@@ -262,8 +262,8 @@ def e18():   # 62-67 the hero, bent over, exhausted; breathing
     for f in range(1, S.n24 + 1, 2):
         rt.location.z = 0.012 * math.sin(f / 2.2)
         rt.keyframe_insert("location", frame=f)
-    shoot(lambda u, f: Vector((31.7, 5.9, 0.75)).lerp(Vector((31.4, 6.1, 0.8)), ease(u)),
-          lambda u, f: Vector((30.1, LANE_H, 0.95)), 30.0, fstop=4.0, focus=lambda u, f: 2.0)
+    shoot(lambda u, f: Vector((32.6, 5.2, 0.9)).lerp(Vector((32.2, 5.5, 0.95)), ease(u)),
+          lambda u, f: Vector((30.1, LANE_H, 0.85)), 28.0, fstop=4.0, focus=lambda u, f: 3.0)
 
 
 def e19():   # 67-71 scoreboard 0 - 1
@@ -280,8 +280,8 @@ def e20():   # 71-75 the strongman's smug forehead wipe, low hero-height camera
         R.pose_wipe_forehead(d["rig"], t=min(1.0, (f - 1) / 40.0))
         R.key_pose(d["rig"], f)
     hd = head_of(d["rig"])
-    shoot(lambda u, f: Vector((29.4, LANE_R - 1.2, 0.9)).lerp(Vector((29.7, LANE_R - 1.0, 1.0)), ease(u)),
-          lambda u, f: hd + Vector((0, 0, -0.35)), 24.0, fstop=4.0, focus=lambda u, f: 2.0)
+    shoot(lambda u, f: Vector((28.6, LANE_R - 1.9, 0.9)).lerp(Vector((28.9, LANE_R - 1.7, 1.0)), ease(u)),
+          lambda u, f: hd + Vector((0, 0, -0.45)), 24.0, fstop=4.0, focus=lambda u, f: 3.0)
 
 
 def run(n):
