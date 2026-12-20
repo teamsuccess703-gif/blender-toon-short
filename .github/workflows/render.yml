@@ -43,7 +43,8 @@ jobs:
       - name: Blender version
         id: ver
         run: |
-          F=$(curl -s https://download.blender.org/release/Blender5.2/ | grep -o 'blender-5\.2\.[0-9]*-linux-x64\.tar\.xz' | sort -uV | tail -1)
+          F=$(curl -s --retry 4 --retry-delay 5 https://download.blender.org/release/Blender5.2/ | grep -o 'blender-5\.2\.[0-9]*-linux-x64\.tar\.xz' | sort -uV | tail -1)
+          [ -n "$F" ] || F=blender-5.2.6-linux-x64.tar.xz
           echo "file=$F" >> $GITHUB_OUTPUT
 
       - name: Cache Blender
@@ -55,7 +56,7 @@ jobs:
       - name: Download Blender
         run: |
           if [ ! -x blender/blender ]; then
-            curl -sL "https://download.blender.org/release/Blender5.2/${{ steps.ver.outputs.file }}" -o b.tar.xz
+            curl -sL --retry 4 --retry-delay 5 "https://download.blender.org/release/Blender5.2/${{ steps.ver.outputs.file }}" -o b.tar.xz
             mkdir -p blender && tar -xf b.tar.xz -C blender --strip-components=1 && rm b.tar.xz
           fi
           blender/blender --version | head -1
