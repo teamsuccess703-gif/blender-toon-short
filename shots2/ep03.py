@@ -16,16 +16,24 @@ TIMELINE = [("e03", 0.00, 5.69), ("e02", 5.69, 12.84), ("e01", 12.84, 17.01), ("
             ("e26", 80.95, 89.06), ("e13", 89.06, 91.95), ("e14", 91.95, 96.59), ("e15", 96.59, 99.66),
             ("e17", 99.66, 102.60), ("e19", 102.60, 104.26)]
 SPARE = {"e16": 5.0, "e18": 5.0, "e20": 4.0}          # written for lot 1, kept for later lots
-EP_T = {k: (a, b) for k, a, b in TIMELINE}
+# Lot 2 (1:44-3:27): weightlifting, javelin, locker room, pull-ups.  Shots f01..f18 are defined in ep03_lot2.py.
+TIMELINE2 = [("f01", 104.26, 111.69), ("f02", 111.69, 118.27), ("f03", 118.27, 125.79), ("f04", 125.79, 131.78),
+             ("f05", 131.78, 133.49), ("f06", 133.49, 138.50), ("f07", 138.50, 144.82), ("f08", 144.82, 149.19),
+             ("f09", 149.19, 151.00), ("f10", 151.00, 153.44), ("f11", 153.44, 159.26), ("f12", 159.26, 169.44),
+             ("f13", 169.44, 177.38), ("f14", 177.38, 185.96), ("f15", 185.96, 194.36), ("f16", 194.36, 200.49),
+             ("f17", 200.49, 205.39), ("f18", 205.39, 206.98)]
+EP_T = {k: (a, b) for k, a, b in TIMELINE + TIMELINE2}
 D90 = math.radians(90)
 LANE_H, LANE_R, START_X = 7.0, 8.1, -30.0
 
 
 # ---------------------------------------------------------------- building blocks
 def setup(n, grass=(0.0, -1.0), scoreboard=None, variant=None, crowd=None):
-    tag = "e%02d" % n
+    tag = n if isinstance(n, str) else "e%02d" % n
     t0, t1 = EP_T.get(tag, (0.0, SPARE.get(tag, 4.0)))
     S = begin(1, cuts=[t0, t1], tag=tag)
+    if variant == "indoor":
+        return S
     SKY.build_sky()
     kw = dict(scoreboard=scoreboard, grass_center=(grass[0], grass[1], 0.0), grass_radius=(2.0, 8.0))
     if variant:
@@ -388,4 +396,7 @@ def e26():   # the reaction board flashes the false start
 
 
 def run(n):
+    if isinstance(n, str) and n.startswith("f"):
+        import ep03_lot2
+        return getattr(ep03_lot2, n)()
     globals()["e%02d" % n]()
