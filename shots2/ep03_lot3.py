@@ -112,12 +112,16 @@ def g05():   # Bruno isn't smiling anymore
 def armwrestle(n24, pin_from=None, pin_to=None, final=80.0):
     """table at the origin, hero (x<0) vs Bruno (x>0), right hands clasped. The clasp swings toward the hero's
     side (-Y) from frame pin_from to pin_to (degrees `final`); before that it trembles around upright."""
-    A.flat_box("Env_ArmTable", (0.0, 0.0, 0.39), (1.1, 0.7, 0.78), "#a3643f", outline=0.015)
+    TZ = 1.0                                                   # tall table; the hero stands on a crate
+    A.flat_box("Env_ArmTable", (0.0, 0.0, TZ / 2), (0.8, 0.6, TZ), "#a3643f", outline=0.015)
+    A.flat_box("Env_ArmCrate", (-0.62, 0.0, 0.17), (0.6, 0.6, 0.34), "#c98a4b", outline=0.015)
     h = hero((-0.62, 0.0), D90, "effort", postit=True)
-    d = rival((0.98, 0.0), -D90, "grin")
-    R.pose_stand(d["rig"]); R.pose_chest_tilt(d["rig"], 28)
-    he, re_ = Vector((-0.12, -0.12, 0.80)), Vector((0.24, 0.12, 0.80))
-    piv = Vector((0.06, 0.0, 0.80))
+    h["root"].location.z = 0.34
+    d = rival((0.72, 0.0), -D90, "grin")
+    R.pose_stand(d["rig"]); R.pose_chest_tilt(d["rig"], 40)
+    bpy.context.view_layer.update()
+    he, re_ = Vector((-0.16, -0.10, TZ + 0.02)), Vector((0.22, 0.10, TZ + 0.02))
+    piv = Vector((0.03, 0.0, TZ + 0.02))
     for f in range(1, n24 + 1, 2):
         if pin_from and f >= pin_from:
             th = math.radians(final) * ease((f - pin_from) / float(max(1, pin_to - pin_from)))
@@ -342,7 +346,7 @@ def g18():   # the judge unrolls the tape... reads it twice: a draw, to the cent
     for k, y in enumerate((0.0, 0.16)):
         sphere("Prop_Shot%d" % k, (12.0, y, 0.065), 0.065, "#4a4f63" if k == 0 else "#5a4a40")
     P2.build_tape_reel(location=(9.6, 0.08, 0.8), rotation=(0, 0, 0), tape_length=2.4)
-    j = PPL.build_person("judge", location=(9.3, -0.4, 0.0), rotation_z=math.radians(-110), flag=False, reel=True,
+    j = PPL.build_person("judge", location=(9.3, -0.4, 0.0), rotation_z=math.radians(70), flag=False, reel=True,
                          expression="squint")
     PPL.pose(j, "hold_reel", frame=1)
     shoot(lambda u, f: Vector((12.6, -1.1, 0.25)).lerp(Vector((12.5, -0.9, 0.3)), ease(u)),

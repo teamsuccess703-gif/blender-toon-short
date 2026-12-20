@@ -57,7 +57,7 @@ def h03():   # Nadia taps the post-it: "Le torse, Leo. Pas les cheveux."
     n = PPL.build_person("coach", location=(-19.9, LANE_H - 0.2, 0.0), rotation_z=-D90 + 0.3, hair="ponytail")
     PPL.pose(n, "stand", frame=1)
     H.set_look(h, 1.0, frame=1)
-    shoot(lambda u, f: Vector((-20.2, LANE_H - 2.4, 1.3)).lerp(Vector((-20.2, LANE_H - 2.0, 1.32)), ease(u)),
+    shoot(lambda u, f: Vector((-19.3, LANE_H - 2.2, 1.3)).lerp(Vector((-19.4, LANE_H - 1.9, 1.32)), ease(u)),
           lambda u, f: Vector((-20.25, LANE_H, 1.2)), 32.0, fstop=2.8, focus=lambda u, f: 2.2, **SUN)
 
 
@@ -141,8 +141,8 @@ def h09():   # Bruno holding his ankle
     track_set(line=False)
     d = bruno_down()
     hd = head_of(d["rig"])
-    shoot(lambda u, f: Vector((7.0, 5.9, 0.6)).lerp(Vector((7.2, 6.1, 0.6)), ease(u)),
-          lambda u, f: Vector((8.2, LANE_R, 0.35)), 30.0, fstop=2.8, focus=lambda u, f: 2.6, **SUN)
+    shoot(lambda u, f: (hd + Vector((0.9, -1.7, 0.6))).lerp(hd + Vector((0.8, -1.5, 0.55)), ease(u)),
+          lambda u, f: hd + Vector((0.5, 0, -0.05)), 30.0, fstop=2.8, focus=lambda u, f: 1.9, **SUN)
 
 
 def h10():   # "Devant toi, la ligne d'arrivee." behind the stopped hero, finish line ahead
@@ -150,8 +150,8 @@ def h10():   # "Devant toi, la ligne d'arrivee." behind the stopped hero, finish
     track_set()
     h = hero((10.5, LANE_H), D90, "effort", postit=True)
     breathe(h["rig"], "chest", 1, S.n24, amp=0.04, rate=3.0)
-    shoot(lambda u, f: Vector((8.6, LANE_H - 0.3, 1.1)).lerp(Vector((9.0, LANE_H - 0.3, 1.1)), ease(u)),
-          lambda u, f: Vector((FIN, LANE_H, 0.8)), 26.0, fstop=4.0, focus=lambda u, f: 1.9, **SUN)
+    shoot(lambda u, f: Vector((8.0, LANE_H - 1.0, 1.65)).lerp(Vector((8.4, LANE_H - 1.0, 1.65)), ease(u)),
+          lambda u, f: Vector((FIN, LANE_H, 0.6)), 26.0, fstop=5.6, focus=lambda u, f: 9.0, **SUN)
 
 
 def h11():   # "Derriere toi, ton adversaire au sol." the hero looks back over his shoulder
@@ -160,7 +160,8 @@ def h11():   # "Derriere toi, ton adversaire au sol." the hero looks back over h
     h = hero((10.5, LANE_H), D90, "one_eye_half", postit=True)
     hb = h["rig"].pose.bones["head"]
     hb.rotation_mode = "XYZ"
-    for f, a in ((1, 0), (14, 0), (30, 70)):
+    H.set_look(h, -1.0, frame=24)
+    for f, a in ((1, 0), (14, 0), (30, 35)):
         hb.rotation_euler = (0, 0, math.radians(a)); hb.keyframe_insert("rotation_euler", frame=f)
     d = bruno_down()
     shoot(lambda u, f: Vector((12.6, LANE_H - 1.0, 1.3)), lambda u, f: Vector((9.6, LANE_H + 0.2, 1.0)), 30.0,
@@ -231,7 +232,9 @@ def h18():   # "A un metre de la ligne... tu jettes ton torse en avant." side at
     h, d = runner_pair(S.n24, FIN - v * (S.n24 - 20) / 24.0, FIN - v * (S.n24 - 20) / 24.0 + 0.15, v, v)
     for f, a in ((1, 0.0), (S.n24 - 30, 0.0), (S.n24 - 18, 0.75), (S.n24, 0.8)):
         lean(h, f, a)
-    shoot(lambda u, f: Vector((FIN + 0.2, 3.0, 1.1)), lambda u, f: Vector((FIN - 0.6, 7.6, 1.0)), 30.0, **SUN)
+    xh = lambda f: FIN - v * (S.n24 - 20) / 24.0 + v * (f - 1) / 24.0
+    shoot(lambda u, f: Vector((min(xh(f), FIN) + 0.4, 3.0, 1.1)), lambda u, f: Vector((min(xh(f), FIN) + 0.2, 7.6, 1.0)),
+          30.0, **SUN)
 
 
 def finish_pose(frozen=True):

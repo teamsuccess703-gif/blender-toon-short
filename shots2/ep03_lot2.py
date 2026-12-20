@@ -82,15 +82,15 @@ def f03():   # hero grips the bar, Nadia whispers "respire"
     n = PPL.build_person("coach", location=(1.0, 0.7, 0.0), rotation_z=math.radians(-140), hair="ponytail")
     PPL.pose(n, "stand", frame=1)
     breathe(h["rig"], "spine", 1, S.n24, amp=0.02, rate=5.0)
-    shoot(lambda u, f: Vector((0.35, -1.9, 0.55)).lerp(Vector((0.3, -1.6, 0.6)), ease(u)),
-          lambda u, f: Vector((0.2, 0.0, 0.85)), 28.0, fstop=4.0, focus=lambda u, f: 1.7)
+    shoot(lambda u, f: Vector((0.45, -2.8, 0.7)).lerp(Vector((0.4, -2.4, 0.75)), ease(u)),
+          lambda u, f: Vector((0.3, 0.0, 1.0)), 28.0, fstop=4.0, focus=lambda u, f: 2.4)
 
 
 def f04():   # he pulls... the bar bends - downward
     S = setup("f04")
     h = hero((0.0, 0.0), 0.0, "strained", postit=True)
     bar = hero_grip_bar(h)
-    bend_barbell(bar, [(1, 0.0), (12, 0.0), (60, -75.0)])
+    bend_barbell(bar, [(1, 0.0), (12, 0.0), (60, -40.0)])
     rt = h["root"]
     for f in range(1, S.n24 + 1, 2):
         rt.location.z = 0.02 * ease((f - 12) / 30.0) + 0.006 * math.sin(f * 1.7)
@@ -148,7 +148,7 @@ def f07():   # the javelin plants itself in the scoreboard, right on "TOI"
     bpy.context.view_layer.update()
     root = bpy.data.objects["Env_Scoreboard"]
     M = root.matrix_world
-    hit = M @ Vector((-0.85, -0.08, 2.05))
+    hit = M @ Vector((-0.42, -0.08, 2.05))
     jav = P2.build_javelin(location=(0, 0, 0), rotation=(0, 0, 0), length=2.2)
     d = (M.to_3x3() @ Vector((0.15, 1.0, -0.12))).normalized()        # flying into the panel
     q = Vector((1, 0, 0)).rotation_difference(d)
@@ -183,7 +183,7 @@ def f10():   # Bruno walks away without a look; the hero watches him go
     d = rival((0.6, 0.0), math.radians(180))
     R.walk_cycle(d, 1, S.n24, speed=1.15, direction=(0, 1))
     h = hero((-0.6, -1.8), math.radians(180), "tired", postit=True)
-    shoot(lambda u, f: Vector((-1.1, -3.6, 0.95)), lambda u, f: Vector((0.1, 3.0, 1.3)), 26.0, fstop=4.0,
+    shoot(lambda u, f: Vector((0.2, -4.0, 1.0)), lambda u, f: Vector((0.5, 3.0, 1.3)), 26.0, fstop=4.0,
           focus=lambda u, f: 2.0)
 
 
