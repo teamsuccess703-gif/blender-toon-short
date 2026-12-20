@@ -67,7 +67,7 @@ def head_of(obj_rig, bone="head"):
 
 
 def flat_line(name, x, y0, y1, w=0.08):
-    A.flat_box(name, (x, (y0 + y1) / 2, 0.006), (w, y1 - y0, 0.012), "#f4f2ea", outline=0.0)
+    A.flat_box(name, (x, (y0 + y1) / 2, 0.03), (w, y1 - y0, 0.012), "#f4f2ea", outline=0.0)
 
 
 def shoot(pos, tgt, lens, fstop=None, focus=None, roll=None, mood="sunny", comp=None, mood_kw=None):
@@ -239,7 +239,7 @@ def e16():   # 53-58 slow motion side close-up: hero's straining face, rival jus
     d = rival((0.5, LANE_R), D90)
     run_hero(h, 1, S.n24, speed=1.1, stride=1.45); run_rival(d, 1, S.n24, speed=1.1, stride=2.2)
     x = lambda f: 0.0 + 1.1 * (f - 1) / 24.0
-    shoot(lambda u, f: Vector((x(f) + 0.2, LANE_H - 3.2, 1.25)), lambda u, f: Vector((x(f) + 0.3, LANE_H + 0.4, 1.4)),
+    shoot(lambda u, f: Vector((x(f) + 2.2, LANE_H - 2.6, 1.3)), lambda u, f: Vector((x(f) + 0.2, LANE_H + 0.3, 1.4)),
           38.0, fstop=2.8, focus=lambda u, f: 3.2)
 
 
@@ -249,7 +249,7 @@ def e17():   # 58-62 photo finish: the rival's chest crosses first (high side vi
     h = hero((9.0, LANE_H), D90, "effort")
     d = rival((9.5, LANE_R), D90)
     run_hero(h, 1, S.n24, speed=4.5); run_rival(d, 1, S.n24, speed=4.5)
-    shoot(lambda u, f: Vector((20.0, 1.6, 4.2)), lambda u, f: Vector((19.8, 7.5, 0.9)),
+    shoot(lambda u, f: Vector((21.5, 2.2, 3.4)), lambda u, f: Vector((19.6, 7.6, 0.8)),
           lambda u, f: lerp(30.0, 34.0, u), fstop=8.0)
 
 
