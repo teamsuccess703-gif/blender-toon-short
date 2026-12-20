@@ -1,0 +1,8 @@
+renders/
+previews/
+scenes/
+fx/
+out/
+__pycache__/
+*.blend1
+audio/.venv/

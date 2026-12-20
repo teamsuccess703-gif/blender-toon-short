@@ -1,0 +1,73 @@
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'JSON list of {"shot":"s03","frames":"1,60"} ("-" = default stills)'
+        required: true
+        default: '[{"shot":"s03","frames":"-"}]'
+      mode:
+        description: still | anim
+        default: still
+      quality:
+        description: preview | final
+        default: preview
+      res:
+        description: 'output size, e.g. 1080x1920 (empty = 1920x1080)'
+        default: ''
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libs (software OpenGL)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl1 libxi6 libxkbcommon0 libxkbcommon-x11-0 \
+            libsm6 libxrender1 libxxf86vm1 libxfixes3 libxrandr2 libxinerama1 libxcursor1 > /dev/null
+
+      - name: Blender version
+        id: ver
+        run: |
+          F=$(curl -s https://download.blender.org/release/Blender5.2/ | grep -o 'blender-5\.2\.[0-9]*-linux-x64\.tar\.xz' | sort -uV | tail -1)
+          echo "file=$F" >> $GITHUB_OUTPUT
+
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: ${{ steps.ver.outputs.file }}
+
+      - name: Download Blender
+        run: |
+          if [ ! -x blender/blender ]; then
+            curl -sL "https://download.blender.org/release/Blender5.2/${{ steps.ver.outputs.file }}" -o b.tar.xz
+            mkdir -p blender && tar -xf b.tar.xz -C blender --strip-components=1 && rm b.tar.xz
+          fi
+          blender/blender --version | head -1
+
+      - name: Render
+        env:
+          TOON_RES: ${{ inputs.res }}
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          nproc; free -g | head -2
+          time xvfb-run -a -s "-screen 0 1920x1080x24" blender/blender -b --factory-startup --gpu-backend opengl \
+            --python shots2/${{ matrix.shot }}.py -- ${{ inputs.mode }} ${{ matrix.frames }} ${{ inputs.quality }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.shot }}-${{ strategy.job-index }}
+          path: |
+            previews/
+            renders/
+          if-no-files-found: error
