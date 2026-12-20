@@ -1313,8 +1313,32 @@ def make_materials():
     return m
 
 
+def _classic_cloth_skin(clothes, mats, src, rig):
+    cloth_mat = {"tank": (mats["tank"], OL_CLOTH), "pants": (mats["pants"], OL_CLOTH),
+                 "sash": (mats["sash"], OL_CLOTH), "patch": (mats["patch"], 0.0),
+                 "knee_patch": (mats["pants_patch"], 0.0)}
+    transfer_weights(clothes["tank"], src, pull=0.016)
+    transfer_weights(clothes["pants"], src, pull=0.011)
+    transfer_weights(clothes["sash"], src, pull=0.031)
+    tsrc, psrc, ssrc = make_src(clothes["tank"]), make_src(clothes["pants"]), make_src(clothes["sash"])
+    for k in ("tank_lines", "patch", "stitch", "folds"):
+        transfer_weights(clothes[k], tsrc)
+    for k in ("pants_lines", "knee_patch", "knee_stitch", "pants_folds"):
+        transfer_weights(clothes[k], psrc)
+    for k in ("sash_lines", "sash_folds"):
+        transfer_weights(clothes[k], ssrc)
+    for k, ob in clothes.items():
+        deform_with(ob, rig)
+        if k in cloth_mat:
+            mt, ol = cloth_mat[k]
+            T.finish(ob, ob.name, mt, (0, 0, 0), (0, 0, 0), ol, True, 0, rig)
+            _open_shell_outline(ob)
+
+
 # ================================================================== main build
-def build_hero(location=(0, 0, 0), rotation_z=0.0, name="Hero"):
+def build_hero(location=(0, 0, 0), rotation_z=0.0, name="Hero", style="classic", number="10", cuffs=True):
+    """style "classic" = v7 look (tank, sash, pants, curl). style "jersey" = spiky black hair, blue/yellow
+    numbered jersey, shorts, high socks (see jersey section at the end). cuffs=False drops the 1000 LB cuffs."""
     sc = bpy.context.scene
     col = bpy.data.collections.new(name)
     sc.collection.children.link(col)
@@ -1348,45 +1372,38 @@ def build_hero(location=(0, 0, 0), rotation_z=0.0, name="Hero"):
     deformers = []
     lines = build_lines(body_bm, col, mats)
     deformers.append(lines)
-    clothes = build_clothes(body_bm, col, mats)
-    body_bm.free()
-    cloth_mat = {"tank": (mats["tank"], OL_CLOTH), "pants": (mats["pants"], OL_CLOTH),
-                 "sash": (mats["sash"], OL_CLOTH), "patch": (mats["patch"], 0.0),
-                 "knee_patch": (mats["pants_patch"], 0.0)}
-    transfer_weights(clothes["tank"], src, pull=0.016)
-    transfer_weights(clothes["pants"], src, pull=0.011)
-    transfer_weights(clothes["sash"], src, pull=0.031)
-    tsrc, psrc, ssrc = make_src(clothes["tank"]), make_src(clothes["pants"]), make_src(clothes["sash"])
-    for k in ("tank_lines", "patch", "stitch", "folds"):
-        transfer_weights(clothes[k], tsrc)
-    for k in ("pants_lines", "knee_patch", "knee_stitch", "pants_folds"):
-        transfer_weights(clothes[k], psrc)
-    for k in ("sash_lines", "sash_folds"):
-        transfer_weights(clothes[k], ssrc)
-    for k, ob in clothes.items():
-        deform_with(ob, rig)
-        if k in cloth_mat:
-            mt, ol = cloth_mat[k]
-            T.finish(ob, ob.name, mt, (0, 0, 0), (0, 0, 0), ol, True, 0, rig)
-            _open_shell_outline(ob)
+    if style == "jersey":
+        clothes = build_clothes_jersey(body_bm, col, mats, src, rig)
+        body_bm.free()
+    else:
+        clothes = build_clothes(body_bm, col, mats)
+        body_bm.free()
+        _classic_cloth_skin(clothes, mats, src, rig)
     transfer_weights(lines, src)
     deform_with(lines, rig)
 
     # ---- hands, cuffs, shoes
     hands = {s: build_hand(sx, rig, col, mats) for s, sx in (("L", 1), ("R", -1))}
-    cuffs = {s: build_cuff(sx, rig, col, mats) for s, sx in (("L", 1), ("R", -1))}
-    ankle_cuffs = {s: build_cuff(sx, rig, col, mats, "ankle") for s, sx in (("L", 1), ("R", -1))}
+    if cuffs:
+        cuffs = {s: build_cuff(sx, rig, col, mats) for s, sx in (("L", 1), ("R", -1))}
+        ankle_cuffs = {s: build_cuff(sx, rig, col, mats, "ankle") for s, sx in (("L", 1), ("R", -1))}
+    else:
+        cuffs, ankle_cuffs = {}, {}
     shoes = {s: build_shoe(sx, rig, col, mats) for s, sx in (("L", 1), ("R", -1))}
-    sash_knot = build_sash_knot(rig, col, mats)
+    sash_knot = build_sash_knot(rig, col, mats) if style != "jersey" else []
 
-    # ---- head (rigid on the head bone) + face + headband
+    # ---- head (rigid on the head bone) + face + hair
     hbm = bmesh.new()
     bmesh.ops.create_uvsphere(hbm, u_segments=72, v_segments=40, radius=R_HEAD)
     head = _mesh_obj("Hero_Head", hbm, col)
     T.finish(head, "Hero_Head", mats["skin"], HEAD_C, (0, 0, 0), OL_HEAD, True, 0, None)
     bone_parent(head, rig, "head")
     face = build_face(head, col, mats)
-    antenna = build_antenna(rig, col, mats)
+    if style == "jersey":
+        antenna = build_spiky_hair(rig, col)
+        build_jersey_number(clothes, number, rig, col)
+    else:
+        antenna = build_antenna(rig, col, mats)
 
     root.location = Vector(location)
     root.rotation_euler = (0, 0, rotation_z)
@@ -1394,7 +1411,7 @@ def build_hero(location=(0, 0, 0), rotation_z=0.0, name="Hero"):
     # v6: headband removed -> "headband"/"tails" kept (empty) for API compatibility; wiggle bone = "curl"
     hero = {"root": root, "rig": rig, "head": head, "body": body, "face": face, "hands": hands,
             "cuffs": cuffs, "ankle_cuffs": ankle_cuffs, "shoes": shoes, "clothes": clothes,
-            "sash_knot": sash_knot, "antenna": antenna, "headband": [], "tails": {},
+            "sash_knot": sash_knot, "antenna": antenna, "headband": [], "tails": {}, "style": style,
             "lines": lines, "collection": col, "materials": mats, "expressions": ("neutral",) + EXPRESSIONS}
     hero["set_expression"] = lambda nm, frame=None, amount=1.0: set_expression(hero, nm, frame, amount)
     hero["set_blink"] = lambda v, frame=None: set_blink(hero, v, frame)
@@ -2491,3 +2508,141 @@ def pov_hand_pose(ph, name="relaxed", frame=None, amount=1.0, **kw):
     args = {k: mix(a[k], b[k]) for k in b}
     args.update(kw)
     pov_fingers(ph, frame=frame, **args)
+
+
+# ================================================================== style "jersey" (8-min "10 epreuves" project)
+# Spiky black anime hair, royal-blue numbered jersey with yellow piping, blue shorts, yellow high socks.
+# build_hero(..., style="jersey", number="10", cuffs=False). All classic code paths are unchanged.
+J_BLUE, J_BLUE_SH, J_YELLOW, J_YELLOW_SH = "#2556c8", "#1b3a8c", "#f6c623", "#c98f12"
+HAIR, HAIR_SH = "#25213a", "#151225"
+J_HEM, SHORTS_TOP, SHORTS_HEM, SOCK_TOP = 0.565, 0.70, 0.43, 0.30
+
+
+def _jersey_field(co, v):
+    x, y, z = abs(co.x), co.y, co.z
+    f_hem = z - J_HEM
+    f_arm = 0.172 - x
+    f_hole = math.sqrt(((x - 0.205) / 0.085) ** 2 + ((z - 0.99) / 0.12) ** 2) - 1.0
+    dz = 0.105 + (0.05 - 0.105) * _sstep(-0.03, 0.03, y)          # V-ish neck, deeper at the front
+    f_neck = math.sqrt((x / 0.065) ** 2 + ((z - 1.078) / dz) ** 2) - 1.0
+    return min(f_hem, f_arm, f_hole * 0.1, f_neck * 0.1, 1.075 - z)
+
+
+def _shorts_field(co, v):
+    x, z = abs(co.x), co.z
+    return min(SHORTS_TOP - z, z - SHORTS_HEM, 0.18 - x)
+
+
+def _sock_field(co, v):
+    x, z = abs(co.x), co.z
+    return min(z - 0.07, SOCK_TOP - z, 0.18 - x)
+
+
+def jersey_materials(mats):
+    mats["jersey"] = T.toon("Hero_Jersey", J_BLUE, shade=_shade_for(J_BLUE, J_BLUE_SH), rim=True, hi=False)
+    mats["jersey_trim"] = T.toon("Hero_JerseyTrim", J_YELLOW, shade=_shade_for(J_YELLOW, J_YELLOW_SH), rim=False)
+    mats["sock"] = T.toon("Hero_Sock", J_YELLOW, shade=_shade_for(J_YELLOW, J_YELLOW_SH), rim=True, hi=False)
+    mats["sock_band"] = T.toon("Hero_SockBand", J_BLUE, rim=False)
+    mats["number"] = T.toon("Hero_Number", J_YELLOW, shade=_shade_for(J_YELLOW, J_YELLOW_SH), rim=False)
+    mats["hair"] = T.toon("Hero_Hair", HAIR, shade=_shade_for(HAIR, HAIR_SH), rim=True, hi=True)
+    mats["jersey_ink"] = T.flat("Hero_JerseyInk", "#0e1a45")
+    return mats
+
+
+def build_clothes_jersey(body_bm, col, mats, src, rig):
+    jersey_materials(mats)
+    out = {}
+    jer, jl = _shell(body_bm, "Hero_Jersey", _jersey_field,
+                     lambda co: 0.013 + 0.010 * max(0.0, 1 - (co.z - J_HEM) / 0.08), col)
+    sho, sl = _shell(body_bm, "Hero_Shorts", _shorts_field,
+                     lambda co: 0.0105 + 0.013 * _sstep(0.56, SHORTS_HEM, co.z), col)
+    soc, kl = _shell(body_bm, "Hero_Socks", _sock_field, lambda co: 0.0065, col)
+    out["tank"], out["pants"], out["socks"] = jer, sho, soc          # keys kept for old pose helpers
+    out["tank_lines"] = _edge_lines(jl, "Hero_JerseyPiping", col, mats["jersey_trim"], r=0.0048)
+    out["pants_lines"] = _edge_lines(sl, "Hero_ShortsPiping", col, mats["jersey_trim"], r=0.0042)
+    out["sock_lines"] = _edge_lines(kl, "Hero_SockBand", col, mats["sock_band"], r=0.0055)
+    for shell, pull, keys, mt in ((jer, 0.016, ("tank_lines",), mats["jersey"]),
+                                  (sho, 0.011, ("pants_lines",), mats["jersey"]),
+                                  (soc, 0.006, ("sock_lines",), mats["sock"])):
+        transfer_weights(shell, src, pull=pull)
+        ssrc = make_src(shell)
+        for k in keys:
+            transfer_weights(out[k], ssrc)
+            deform_with(out[k], rig)
+        deform_with(shell, rig)
+        T.finish(shell, shell.name, mt, (0, 0, 0), (0, 0, 0), OL_CLOTH, True, 0, rig)
+        _open_shell_outline(shell)
+    return out
+
+
+def build_jersey_number(clothes, number, rig, col):
+    """Big yellow number on the chest and the back, shrinkwrapped onto the (deforming) jersey."""
+    jer = clothes["tank"]
+    mat = bpy.data.materials.get("Hero_Number")
+    bpy.context.view_layer.update()
+    nums = []
+    for tag, z, size, back in (("Front", 0.83, 0.17, False), ("Back", 0.86, 0.20, True)):
+        ob = _text_mesh("Hero_Number" + tag, str(number), size, col, extrude=0.0, bevel=0.0)
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=2, use_grid_fill=True)
+        bm.to_mesh(ob.data); bm.free()
+        # centre the glyphs
+        xs = [v.co.x for v in ob.data.vertices]; ys = [v.co.y for v in ob.data.vertices]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        for v in ob.data.vertices:
+            v.co.x -= cx; v.co.y -= cy
+        # find the jersey surface along Y
+        o = Vector((0, 1.0 if back else -1.0, z))
+        hit, loc, nrm, idx = jer.ray_cast(o, Vector((0, -1.0 if back else 1.0, 0)))
+        yy = loc.y if hit else (0.2 if back else -0.2)
+        rot = (math.radians(90), 0, math.radians(180) if back else 0)
+        T.finish(ob, ob.name, mat, (0, yy + (0.01 if back else -0.01), z), rot, OL_SMALL * 0.9, True, 0, None)
+        _open_shell_outline(ob)
+        sw = ob.modifiers.new("Wrap", "SHRINKWRAP")
+        sw.target = jer
+        sw.wrap_method = "NEAREST_SURFACEPOINT"
+        sw.wrap_mode = "OUTSIDE_SURFACE"
+        sw.offset = 0.0035
+        ob.modifiers.move(ob.modifiers.find("Wrap"), 0)          # wrap first, then the outline hull
+        ob.visible_shadow = False
+        bone_parent(ob, rig, "chest")
+        nums.append(ob)
+    clothes["numbers"] = nums
+    return nums
+
+
+def build_spiky_hair(rig, col):
+    """Anime spikes: a cap shell over the skull (hairline high at the front, low at the back) + cones."""
+    mat = bpy.data.materials.get("Hero_Hair")
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=36, radius=R_HEAD + 0.016)
+    def hairline(n):
+        s = (1.0 - n.y) / 2.0                 # 1 at the face (-Y) .. 0 at the back
+        return math.radians(-25.0 + 75.0 * s ** 2)
+    kill = [v for v in bm.verts if math.asin(max(-1, min(1, v.co.normalized().z))) < hairline(v.co.normalized())]
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    for v in bm.verts:
+        v.co += HEAD_C
+    loops = boundary_loops(bm)
+    # spikes: (azimuth deg, 0 = face, + = hero's left), elevation deg, length, base radius, up-bias, back-bias
+    spikes = [(-38, 52, 0.17, 0.070, 1.2, -0.25), (-8, 56, 0.20, 0.075, 1.3, -0.30), (24, 53, 0.18, 0.072, 1.1, -0.2),
+              (52, 46, 0.15, 0.065, 0.8, 0.0), (-62, 44, 0.15, 0.065, 0.8, 0.0),
+              (0, 78, 0.24, 0.090, 0.9, 0.2), (-60, 68, 0.22, 0.085, 0.6, 0.3), (60, 68, 0.22, 0.085, 0.6, 0.3),
+              (-110, 50, 0.22, 0.085, 0.3, 0.6), (110, 50, 0.22, 0.085, 0.3, 0.6), (180, 62, 0.23, 0.090, 0.4, 0.8),
+              (-150, 35, 0.20, 0.080, 0.0, 0.9), (150, 35, 0.20, 0.080, 0.0, 0.9), (180, 15, 0.16, 0.075, -0.3, 1.0),
+              (-90, 18, 0.13, 0.060, -0.1, 0.5), (90, 18, 0.13, 0.060, -0.1, 0.5)]
+    for az, el, L, r, up, back in spikes:
+        a, e = math.radians(az), math.radians(el)
+        n = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+        d = (n + Vector((0, 0, up)) + Vector((0, back, 0))).normalized()
+        base = HEAD_C + n * (R_HEAD - 0.03)
+        M = Matrix.Translation(base + d * (L / 2)) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=r, radius2=0.0, depth=L, matrix=M)
+    ob = _mesh_obj("Hero_Hair", bm, col)
+    T.finish(ob, "Hero_Hair", mat, (0, 0, 0), (0, 0, 0), OL_HEAD * 0.7, True, 0, None)
+    _open_shell_outline(ob)
+    bone_parent(ob, rig, "head")
+    line = _edge_lines(loops, "Hero_HairLine", col, bpy.data.materials.get("Hero_FaceInk"), r=0.004)
+    bone_parent(line, rig, "head")
+    return ob
