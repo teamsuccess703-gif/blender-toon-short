@@ -23,7 +23,7 @@ def hy(f):
 
 
 def pos(u, f):
-    p = Vector((HX + 0.35, hy(f) - 2.3 + 0.5 * ease(u), 0.22))
+    p = Vector((HX + 0.35, hy(f) - 2.3 + 0.5 * ease(u), 0.55))
     k = (f - 1) % step
     return p + shake(f, 0.022 * math.exp(-k / 2.5), seed=3.0)
 
